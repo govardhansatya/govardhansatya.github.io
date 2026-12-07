@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('theme'); } catch (e) {}
+      if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <meta name="theme-color" content="#fef8f5" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#110c0b" media="(prefers-color-scheme: dark)" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Why on-device continual learning can wear out memory and raise embodied carbon, and what SC-LACL does about it." />
+  <meta property="og:title" content="The Adaptation–Embodied Carbon Paradox — Govardhan Satya Gadi" />
+  <meta property="og:description" content="Why on-device continual learning can wear out memory and raise embodied carbon, and what SC-LACL does about it." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://govardhansatya.github.io/blog/adaptation-embodied-carbon-paradox.html" />
+  <meta property="og:image" content="https://govardhansatya.github.io/og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://govardhansatya.github.io/blog/adaptation-embodied-carbon-paradox.html" />
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <title>The Adaptation–Embodied Carbon Paradox — Govardhan Satya Gadi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,300;1,9..144,500&family=Anton&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+
+  <a href="#main" class="skip-link">skip to content</a>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+  <header class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="../" class="nav-logo">gsg.</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../#about">about</a>
+        <a href="../#experience">experience</a>
+        <a href="../#projects">projects</a>
+        <a href="../#research">research</a>
+        <a href="./" aria-current="true">blog</a>
+        <a href="../#contact">contact</a>
+      </nav>
+      <div class="nav-tools">
+        <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark mode">
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile">
+      <a href="../#about" class="mobile-link">about</a>
+      <a href="../#experience" class="mobile-link">experience</a>
+      <a href="../#projects" class="mobile-link">projects</a>
+      <a href="../#research" class="mobile-link">research</a>
+      <a href="./" class="mobile-link">blog</a>
+      <a href="../#contact" class="mobile-link">contact</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <article class="section blog-page">
+      <div class="container">
+        <a href="./" class="post-back">← all posts</a>
+        <p class="post-meta">7 Dec 2026 · Research</p>
+        <h1 class="post-title">The Adaptation–Embodied Carbon <em>Paradox</em></h1>
+
+        <div class="prose">
+          <p>
+            My first-authored paper was accepted at the ACM AI Summit 2026 in the Visionary Track,
+            where I presented it as a poster. This post is the short version of the idea.
+          </p>
+
+          <h2>The problem</h2>
+          <p>
+            Edge AI models have to keep adapting as the data they see drifts. Continual learning on the
+            device itself sounds like the green option: no round trips to the cloud, no retraining a big
+            model in a data centre.
+          </p>
+          <p>
+            But every update gets written to the device's non-volatile memory (NVM), and NVM wears out.
+            Adapt too eagerly and the memory fails early, the device gets replaced, and the carbon that
+            went into manufacturing it, its <em>embodied</em> carbon, is spent again. The thing that was
+            meant to keep the model useful ends up shortening the hardware's life.
+          </p>
+          <blockquote>
+            Adaptation is not free: on the edge, it is paid for in memory lifetime and embodied carbon.
+          </blockquote>
+
+          <h2>SC-LACL</h2>
+          <p>
+            The paper proposes SC-LACL, a lifetime-aware controller for on-device continual learning.
+            Instead of treating every update as worth writing, it treats the memory's remaining lifetime
+            as a budget that adaptation has to respect.
+          </p>
+
+          <h2>What the simulation showed</h2>
+          <ul>
+            <li>Across three drift streams, SC-LACL stayed within 1.5 accuracy points of the best of seven baselines.</li>
+            <li>It made 13–30× fewer NVM writes.</li>
+            <li>In the simulated deployment it lasted on one device, where the baselines needed two.</li>
+          </ul>
+          <p>
+            These results are simulated, not measured on hardware. Testing on real devices is the obvious
+            next step.
+          </p>
+
+          <h2>Why I care</h2>
+          <p>
+            Most conversations about green AI focus on the energy of training and inference. Hardware
+            lifetime gets less attention, even though for billions of edge devices it may matter just as
+            much. AI that earns its compute should also earn the hardware it runs on.
+          </p>
+          <p>
+            If you work on edge AI, embodied carbon or efficient inference and want to compare notes,
+            <a href="../#contact">get in touch</a>.
+          </p>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="footer-logo">gsg.</span>
+      <span class="footer-copy">built by govardhan · <span id="currentYear">2026</span></span>
+      <div class="footer-actions">
+        <div class="footer-socials">
+          <a href="https://github.com/govardhansatya" target="_blank" rel="noopener" aria-label="GitHub">gh</a>
+          <a href="https://www.linkedin.com/in/govardhansatya" target="_blank" rel="noopener" aria-label="LinkedIn">li</a>
+        </div>
+        <button class="back-to-top" aria-label="Back to Top">↑ top</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../script.js"></script>
+</body>
+</html>
