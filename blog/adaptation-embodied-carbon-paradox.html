@@ -13,16 +13,19 @@
   <meta name="theme-color" content="#fef8f5" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#110c0b" media="(prefers-color-scheme: dark)" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Why on-device continual learning can wear out memory and raise embodied carbon, and what SC-LACL does about it." />
-  <meta property="og:title" content="The Adaptation–Embodied Carbon Paradox — Govardhan Satya Gadi" />
-  <meta property="og:description" content="Why on-device continual learning can wear out memory and raise embodied carbon, and what SC-LACL does about it." />
+  <meta name="description" content="Why on-device learning can raise the carbon footprint it was meant to cut, and a controller that budgets for it." />
+  <meta property="og:title" content="Your edge AI device is learning itself to death" />
+  <meta property="og:description" content="Why on-device learning can raise the carbon footprint it was meant to cut, and a controller that budgets for it." />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://govardhansatya.github.io/blog/adaptation-embodied-carbon-paradox.html" />
-  <meta property="og:image" content="https://govardhansatya.github.io/og-image.jpg" />
+  <meta property="og:image" content="https://govardhansatya.github.io/blog/img/sclacl-cycle.png" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Your edge AI device is learning itself to death" />
+  <meta name="twitter:description" content="Why on-device learning can raise the carbon footprint it was meant to cut, and a controller that budgets for it." />
+  <meta name="twitter:image" content="https://govardhansatya.github.io/blog/img/sclacl-cycle.png" />
   <link rel="canonical" href="https://govardhansatya.github.io/blog/adaptation-embodied-carbon-paradox.html" />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
-  <title>The Adaptation–Embodied Carbon Paradox — Govardhan Satya Gadi</title>
+  <title>Your edge AI device is learning itself to death — Govardhan Satya Gadi</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,300;1,9..144,500&family=Anton&display=swap" rel="stylesheet" />
@@ -68,58 +71,195 @@
     <article class="section blog-page">
       <div class="container">
         <a href="./" class="post-back">← all posts</a>
-        <p class="post-meta">7 Dec 2026 · Research</p>
-        <h1 class="post-title">The Adaptation–Embodied Carbon <em>Paradox</em></h1>
+        <p class="post-meta">7 Dec 2026 · Research · The Adaptation–Embodied Carbon Paradox</p>
+        <h1 class="post-title">Your edge AI device is learning itself to <em>death</em></h1>
+        <p class="post-dek">Why on-device learning can raise the carbon footprint it was meant to cut, and a controller that budgets for it</p>
 
         <div class="prose">
+          <h2>The device that learns too much</h2>
           <p>
-            My first-authored paper was accepted at the ACM AI Summit 2026 in the Visionary Track,
-            where I presented it as a poster. This post is the short version of the idea.
+            Most green-AI work tries to cut the energy a model uses while it runs. For a tiny sensor node, that is
+            often the wrong target. For small edge devices, 70% to 90% of lifetime emissions often come from making,
+            packing and shipping it. Engineers call that embodied carbon.
+          </p>
+          <p>
+            Embodied carbon is a fixed cost. The only way to make it smaller per year is to keep the device alive
+            longer. A Coral Dev Board Micro carries about 2.59 kg CO2e before it is ever switched on. Replace it once
+            and you pay that again.
+          </p>
+          <p>
+            Now add learning. Data at the edge drifts: electricity prices shift, sensors age, seasons change. A frozen
+            model slowly gets worse, so we let the device keep learning. But a microcontroller has only a few hundred
+            KB of RAM, so its training state ends up in flash or other non-volatile memory. Every weight update is a
+            write, and that memory only survives a fixed number of writes. Commodity flash lasts about 10,000 to
+            100,000 cycles per cell.
           </p>
 
-          <h2>The problem</h2>
+          <h2>The paradox</h2>
           <p>
-            Edge AI models have to keep adapting as the data they see drifts. Continual learning on the
-            device itself sounds like the green option: no round trips to the cloud, no retraining a big
-            model in a data centre.
+            Put those two facts together and you get what we call the <strong>Adaptation–Embodied Carbon Paradox</strong>.
+            The writes that keep the model accurate are the same writes that wear the memory out. Wear it out early and
+            you need a new device, with a new embodied-carbon bill. Past a point, learning makes the deployment dirtier
+            than a model that never learned at all.
+          </p>
+          <figure class="post-figure">
+            <img src="img/sclacl-cycle.png" width="1229" height="999" loading="lazy"
+                 alt="The Adaptation–Embodied Carbon Paradox cycle: concept drift, continual learning, NVM writes, memory wear-out, premature death, embodied carbon up, which negates operational savings" />
+            <figcaption>
+              Drift triggers learning, learning writes to memory, memory wears out, the device dies early, and its
+              replacement's embodied carbon cancels the operational savings. Figure 1 from the paper (CC BY 4.0).
+            </figcaption>
+          </figure>
+          <p>
+            The maths behind this is simple. A device's lifetime is its memory endurance divided by how fast it writes.
+            Write twice as often and the device dies twice as fast. So the learning algorithm is not just software. It
+            decides how long the hardware lives.
           </p>
           <p>
-            But every update gets written to the device's non-volatile memory (NVM), and NVM wears out.
-            Adapt too eagerly and the memory fails early, the device gets replaced, and the carbon that
-            went into manufacturing it, its <em>embodied</em> carbon, is spent again. The thing that was
-            meant to keep the model useful ends up shortening the hardware's life.
+            Continual-learning research usually talks about a trade-off between <strong>stability</strong> (keep what you
+            know) and <strong>plasticity</strong> (learn what is new). On wear-limited hardware there is a third axis:
+            <strong>endurance</strong>. Every bit of plasticity spends a finite budget. We call this the
+            stability–plasticity–endurance trilemma.
           </p>
-          <blockquote>
-            Adaptation is not free: on the edge, it is paid for in memory lifetime and embodied carbon.
-          </blockquote>
+          <p>
+            One result from the paper gives a clean target. If you have one device and a deployment horizon of T years,
+            the best you can do on carbon is to spend the memory's endurance evenly so it runs out exactly at T. Wear it
+            out faster and you buy a second device. Wear it slower and you left accuracy on the table.
+          </p>
 
-          <h2>SC-LACL</h2>
+          <h2>SC-LACL: giving the learner a wear budget</h2>
           <p>
-            The paper proposes SC-LACL, a lifetime-aware controller for on-device continual learning.
-            Instead of treating every update as worth writing, it treats the memory's remaining lifetime
-            as a budget that adaptation has to respect.
+            Our controller is called SC-LACL (Stability-Controlled Lifetime-Aware Continual Learning). It builds on
+            earlier work that throttles training on energy-harvesting devices when the battery runs low. That work
+            counts joules. We add the missing thing: write cycles.
           </p>
-
-          <h2>What the simulation showed</h2>
+          <p>The controller keeps three running counters:</p>
           <ul>
-            <li>Across three drift streams, SC-LACL stayed within 1.5 accuracy points of the best of seven baselines.</li>
-            <li>It made 13–30× fewer NVM writes.</li>
-            <li>In the simulated deployment it lasted on one device, where the baselines needed two.</li>
+            <li><strong>Data backlog:</strong> how much new data hasn't been learned from yet.</li>
+            <li><strong>Energy deficit:</strong> how far the energy buffer is below where it should be.</li>
+            <li><strong>Wear excess:</strong> how far the memory's wear is ahead of the even, last-exactly-T-years pace.</li>
           </ul>
           <p>
-            These results are simulated, not measured on hardware. Testing on real devices is the obvious
-            next step.
+            Before each update it runs one test. Is the drop in loss worth the energy it costs plus the wear it costs,
+            each weighted by how stressed that counter is right now? If yes, update. If not, skip. When wear is ahead of
+            schedule, updates get more expensive and the device learns less until it is back on pace.
+          </p>
+          <p>
+            When it does update, it writes only the 18% of weights with the largest gradients, and it steers those
+            writes toward the least-worn memory cells. This is wear-levelling done by the learning algorithm itself,
+            independent of the flash controller.
+          </p>
+          <p>
+            The paper proves this kind of controller stays within a known distance of the best possible policy, and
+            that it keeps average wear on the even-spending pace. A knob, V, trades accuracy against how tightly the
+            budgets are held.
           </p>
 
-          <h2>Why I care</h2>
+          <h2>What happened in simulation</h2>
           <p>
-            Most conversations about green AI focus on the energy of training and inference. Hardware
-            lifetime gets less attention, even though for billions of edge devices it may matter just as
-            much. AI that earns its compute should also earn the hardware it runs on.
+            We ran a small model learning online on three drifting data streams (ELEC2 electricity prices, a
+            forest-cover dataset and the synthetic SEA stream), each stretched to 2.3–2.6 years at one sample per 30
+            minutes. The device ran on a solar trace with a supercapacitor, and memory wear was counted per cell from
+            every write. When memory ran out, the device was replaced and charged one 2.59 kg CO2e unit. Five seeds
+            each, against seven baselines.
           </p>
+          <p>On ELEC2:</p>
+          <div class="table-wrap">
+            <table class="post-table">
+              <thead>
+                <tr><th>Method</th><th>Accuracy</th><th>Devices needed</th><th>Writes (millions)</th><th>tCLDP (lower is better)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Static (never learns)</td><td>0.66</td><td>1</td><td>0</td><td>1.53</td></tr>
+                <tr><td>Naive continual learning</td><td>0.80</td><td>2</td><td>17.1</td><td>2.50</td></tr>
+                <tr><td>LwF</td><td>0.81</td><td>2</td><td>17.1</td><td>2.48</td></tr>
+                <tr><td>Experience Replay</td><td>0.79</td><td>2</td><td>17.1</td><td>2.54</td></tr>
+                <tr class="is-ours"><td>SC-LACL</td><td>0.80</td><td>1</td><td>0.8</td><td>1.26</td></tr>
+              </tbody>
+            </table>
+          </div>
           <p>
-            If you work on edge AI, embodied carbon or efficient inference and want to compare notes,
-            <a href="../#contact">get in touch</a>.
+            tCLDP is the metric we propose: yearly embodied carbon divided by average accuracy, so a method can't win
+            just by never learning. Standard continual learning wore out the memory in about 1.6 years and needed a
+            second device. SC-LACL stayed within 1.5 accuracy points of the best method across all three streams, used
+            13–30× fewer writes, lasted on one device, and had the best tCLDP on all three.
+          </p>
+          <figure class="post-figure">
+            <img src="img/sclacl-acc.png" width="1277" height="962" loading="lazy"
+                 alt="Scatter plot of prequential accuracy against lifetime writes on a log scale for SC-LACL and the baselines on ELEC2 and Covertype" />
+            <figcaption>
+              Accuracy against lifetime memory writes (log scale). SC-LACL sits near the top at a fraction of the
+              writes. Figure 3 from the paper (CC BY 4.0).
+            </figcaption>
+          </figure>
+
+          <h2>Where the gain actually comes from</h2>
+          <p>This is the part I find most interesting, and it is also the most honest part of the paper.</p>
+          <ul>
+            <li>
+              <strong>Most learning is redundant wear.</strong> Across a 19× range of write volume, accuracy barely
+              moved: 0.792 at the sparsest setting, 0.799 with dense updates.
+            </li>
+            <li>
+              <strong>Simple tricks do most of the work.</strong> Writing only the top gradients gave 5.5× fewer
+              writes, and training less when drift is low gave another 3.7×. In this regime the clever parts of the
+              controller were not even switching on.
+            </li>
+            <li>
+              <strong>The controller matters when memory is scarce.</strong> We built a baseline called PRICE that
+              puts a fixed price on wear instead of an adaptive one. It matched SC-LACL exactly until endurance got
+              very tight. At 200 cycles per cell, PRICE needed 23 devices against SC-LACL's 5, a 4.6× difference, with
+              a 4.4× worse tCLDP. PRICE kept higher accuracy there (0.795 vs 0.756), because it never held back on
+              writes.
+            </li>
+          </ul>
+          <figure class="post-figure">
+            <img src="img/sclacl-sparsity.png" width="1273" height="965" loading="lazy"
+                 alt="Line chart of accuracy against lifetime writes for update sparsity k from 0.05 to 1, rising only from 0.792 to 0.799" />
+            <figcaption>
+              Writing 19× more moves accuracy by only 0.7 points. Figure 5 from the paper (CC BY 4.0).
+            </figcaption>
+          </figure>
+          <p>
+            So the practical lesson for anyone shipping on-device learning: start with sparse updates and
+            drift-scaled training. Reach for an adaptive wear budget when your memory endurance is the binding limit.
+          </p>
+
+          <h2>What this doesn't show yet</h2>
+          <ul>
+            <li>
+              <strong>These are simulations, not hardware tests.</strong> Wear is counted from datasheet endurance and
+              energy figures. Real flash endurance depends on temperature and write patterns, and a real flash
+              controller may not route writes the way our algorithm assumes.
+            </li>
+            <li>
+              <strong>tCLDP itself is unvalidated.</strong> The next step is to check it against measured device
+              lifetimes and audited carbon figures.
+            </li>
+            <li>
+              <strong>The models are small.</strong> An MLP on three streams is a starting point, not a deployment.
+            </li>
+          </ul>
+          <p>
+            The next step is accelerated wear tests on real boards. Longer term, I'd like benchmarks such as MLPerf
+            Tiny to log write counts and replacement carbon next to accuracy, so lifetime becomes something reviewers
+            ask about.
+          </p>
+
+          <h2>Read more</h2>
+          <ul>
+            <li>
+              Paper: <a href="https://dl.acm.org/doi/10.1145/3806096.3844884" target="_blank" rel="noopener">The
+              Adaptation–Embodied Carbon Paradox, ACM AI Summit 2026</a> (open access, CC BY 4.0)
+            </li>
+            <li>
+              Code, results and data scripts:
+              <a href="https://github.com/govardhansatya/sclacl" target="_blank" rel="noopener">github.com/govardhansatya/sclacl</a>
+            </li>
+          </ul>
+          <p class="post-note">
+            This is joint work with Joshitha Nambakam and Hrudya P at Amrita Vishwa Vidyapeetham. It was presented as
+            a poster in the Visionary Track at the ACM AI Summit 2026 in Atlanta.
           </p>
         </div>
       </div>
